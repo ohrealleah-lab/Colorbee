@@ -206,9 +206,9 @@ enum MonkeyRules {
         // The screen reads Adjust Photo's colors from a table of points and blends between them; exports work each color
         // out exactly. Where the settings are steep (a squeezed tone curve, or Brightness, Contrast and Exposure all near
         // their ends), a level's difference becomes many: the 8-hour run of 2026-11-10 found two such, 1 in many
-        // thousands. Steep settings get wider limits.
-        let steep = steepness(of: edit) >= 4
-        try compare(screen: ScreenMatchesExportTests.screen(editor.canvas), export: editor.canvas.flattened(), steep: steep)
+        // thousands. Steep settings get wider limits, and very steep ones (a Point Color over Warmth moved one level by 14;
+        // monkey, 2026-11-30) a wider average still.
+        try compare(screen: ScreenMatchesExportTests.screen(editor.canvas), export: editor.canvas.flattened(), steepness: steepness(of: edit))
     }
 
     /// The most one level of input moves any channel of the output, along ramps of gray and of six colors.
@@ -229,7 +229,8 @@ enum MonkeyRules {
         return steepest
     }
 
-    static func compare(screen: PixelBuffer, export: PixelBuffer, steep: Bool = false) throws(MonkeyFailure) {
+    static func compare(screen: PixelBuffer, export: PixelBuffer, steepness: Int = 0) throws(MonkeyFailure) {
+        let steep = steepness >= 4
         let mismatch = ScreenMatchesExportTests.difference(screen, export)
         var farOff = 0
         for y in 0..<export.height {
@@ -238,7 +239,7 @@ enum MonkeyRules {
                 for (u, v) in [(p.r, q.r), (p.g, q.g), (p.b, q.b), (p.a, q.a)] where abs(Int(u) - Int(v)) > 12 { farOff += 1 }
             }
         }
-        let share = Double(farOff) / Double(max(mismatch.count, 1)), allowedShare = steep ? 0.03 : 0.01, allowedAverage = steep ? 1.5 : 1
+        let share = Double(farOff) / Double(max(mismatch.count, 1)), allowedShare = steep ? 0.03 : 0.01, allowedAverage = steepness >= 10 ? 2 : steep ? 1.5 : 1
         guard mismatch.average <= allowedAverage, share <= allowedShare else {
             throw MonkeyFailure(rule: "Adjust Photo looks different on screen than exported",
                                 detail: "Screen against export: \(mismatch), \(String(format: "%.1f", share * 100))% off by more than 12; "

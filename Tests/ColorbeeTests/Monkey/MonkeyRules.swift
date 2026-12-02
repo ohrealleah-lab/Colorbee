@@ -375,9 +375,13 @@ enum MonkeyRules {
     /// After a redaction: what's under the area is really covered on every layer, hidden ones too. A Solid Fill leaves
     /// only its color on a layer that had anything there. Blur and Pixelate can only be told apart from nothing where
     /// the layer wasn't flat, and need `before`; without it (a floating piece was placed first) they aren't checked.
+    /// Both work on each separate piece of the area by itself (AC-8), so a piece that's flat stays as it was.
     static func checkCovered(_ canvas: Canvas, area: SelectionMask, effect: Effect, before: [LayerID: [Pixel]]) throws(MonkeyFailure) {
         let inArea = points(of: area), width = canvas.size.width
-        let blurPieces = if case .gaussianBlur = effect { area.hardened().connectedRegions().map(points(of:)) } else { [[IntPoint]]() }
+        let pieces = switch effect {
+        case .gaussianBlur, .pixelate: area.hardened().connectedRegions().map(points(of:))
+        default: [[IntPoint]]()
+        }
         for layer in canvas.layers where layer.isPixelLayer {
             if case .solidFill(let color) = effect {
                 let left = inArea.first { point in
@@ -394,13 +398,14 @@ enum MonkeyRules {
             let mustChange: Bool
             switch effect {
             case .pixelate(let cellSize):
-                let cells = Dictionary(grouping: inArea) { IntPoint(x: $0.x / cellSize, y: $0.y / cellSize) }
-                mustChange = cells.values.contains { cell in
-                    cell.dropFirst().contains { differ(was[$0.y * width + $0.x], was[cell[0].y * width + cell[0].x]) }
+                // A cell averages only the part of it in one piece (monkey, 2026-12-02).
+                mustChange = pieces.contains { piece in
+                    Dictionary(grouping: piece) { IntPoint(x: $0.x / cellSize, y: $0.y / cellSize) }.values.contains { cell in
+                        cell.dropFirst().contains { differ(was[$0.y * width + $0.x], was[cell[0].y * width + cell[0].x]) }
+                    }
                 }
             case .gaussianBlur:
-                // Blur works on each separate piece of the area by itself, so a piece that's flat stays as it was.
-                mustChange = blurPieces.contains { piece in
+                mustChange = pieces.contains { piece in
                     guard let first = piece.first else { return false }
                     return piece.contains { differ(was[$0.y * width + $0.x], was[first.y * width + first.x]) }
                 }

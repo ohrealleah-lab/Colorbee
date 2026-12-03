@@ -1782,11 +1782,11 @@ Answered (Leah, 2026-10-29): all as recommended. Recorded in FRD §23.
 ### Before stage 37
 
 - **Q37.1** Sandbox every build, including your everyday copy, or only the App Store one? *Recommend every build, so
-  what you use every day is exactly what ships, and anything the sandbox breaks shows up in your normal use first.*
+  what you use every day is exactly what ships, and anything the sandbox breaks shows up in your normal use first.* **Answer:** Every build (Leah, 2026-12-03).
 - **Q37.2** Keep making Developer ID betas once Colorbee is on the store? *Recommend stopping once it's released, so
-  there's one version to support, but keep `make beta` working in case it's needed.*
+  there's one version to support, but keep `make beta` working in case it's needed.* **Answer:** Stop once it's released (Leah, 2026-12-03).
 - **Q37.3** Is a week of everyday use on the sandboxed build enough before 37b? *Recommend yes, a week, plus the
-  full hand-test checklist.*
+  full hand-test checklist.* **Answer:** Yes, a week plus the checklist (Leah, 2026-12-03).
 - **Q37.4** Price: free, a one-time price, or a subscription? *Recommend a one-time price with no in-app purchases or
   subscription: Colorbee has no servers to pay for, and it keeps review and support simple. The amount is yours to
   pick.*

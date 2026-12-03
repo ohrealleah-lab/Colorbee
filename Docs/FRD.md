@@ -2,7 +2,7 @@
 
 **Version:** 2.3.0 · **Date:** 2026-10-10 · **Owner:** Leah (PM)  
 **Platform:** macOS 26 or later, Apple Silicon  
-**Audience:** Personal tool, with one user (Leah). No App Store, no public distribution.  
+**Audience:** Made by and for Leah, its main user. Going on the Mac App Store as the last stage (stage 37; Leah, 2026-11-21).  
 **Scope:** Everything in this document ships. The build order in §20 is a sequence, not a list of cuts.
 
 This document is the single source of truth for *what* Colorbee does. Engineering rules for *how* it's built live in [`CLAUDE.md`](../CLAUDE.md). The original v1 spec is kept at [`reference/paint_osx_prd_frd_v1.md`](reference/paint_osx_prd_frd_v1.md).
@@ -1016,6 +1016,7 @@ None right now.
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **Before stage 37, the Mac App Store** (Leah, Q37.1 to Q37.3). (1) **Every build is sandboxed,** the everyday copy included, so what Leah uses each day is exactly what ships. (2) **Developer ID betas stop** once Colorbee is on the store; `make beta` keeps working in case it's needed. (3) **A week of everyday use** on the sandboxed build, plus the full hand-test checklist, before 37b. Every hand test waiting passed, so stage 37 is next. |
 | 2026-12-02 | **From the monkey run of 2026-12-02** (Leah, as recommended). No change to Colorbee. Leah's everyday Colorbee changed a preference around 11 AM, and the monkey then reported it after all 5,781 later episodes and stopped checking open files and the network. It now reports a preference or settings-folder change once and watches from the new settings, so the other checks keep running. A files-left-open finding (117 against a limit of 116, once) couldn't be traced, so that finding now lists the files opened since the start, by folder. |
 | 2026-12-02 | **From the overnight monkey of 2026-12-01** (Leah, as recommended). No change to Colorbee: Batch Redact ▸ Pixelate… works on each separate piece of the selection by itself (AC-8), so a block whose part in each piece is one color stays that color. The monkey's check now looks at each piece separately, as its Blur check already did (seed 1796182472). |
 | 2026-12-01 | **From the overnight monkey of 2026-11-30** (Leah, as recommended). No change to Colorbee: the screen shows Adjust Photo from a color table and exports work each color out exactly, so where settings are very steep (one level of input moving the output by 10 or more, here a Point Color over Warmth) the screen may be off by up to 2 levels on average; the monkey now allows that (seed 1796101980). |

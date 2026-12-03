@@ -43,7 +43,7 @@ struct MonkeyTests {
     static func afterEpisode(seed: UInt64, hygiene: inout MonkeyHygiene) async -> [MonkeyFailure] {
         var failures: [MonkeyFailure] = []
         if let leak = await MonkeyLeaks.check() { failures.append(leak) }
-        if let dirty = hygiene.check() { failures.append(dirty) }
+        failures += hygiene.check()
         if let file = MonkeyFiles.check(seed: seed) { failures.append(file) }
         return failures
     }
@@ -146,6 +146,24 @@ struct MonkeyTests {
         #expect(MonkeyHygiene.openDescriptors().sockets == before + 1)
         close(socketFile)
         #expect(MonkeyHygiene.openDescriptors().sockets == before)
+    }
+
+    /// Too many files left open are named, by folder, so a report says what they were (monkey, 2026-12-02).
+    @Test func filesLeftOpenAreNamed() throws {
+        var hygiene = MonkeyHygiene.take()
+        for _ in 0..<6 { _ = hygiene.check() }
+        let folder = FileManager.default.temporaryDirectory.appending(path: "MonkeyOpenFiles-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let handles = try (0..<100).map { index in
+            let url = folder.appending(path: "open-\(index).txt")
+            FileManager.default.createFile(atPath: url.path, contents: Data())
+            return try FileHandle(forReadingFrom: url)
+        }
+        defer { for handle in handles { try? handle.close() } }
+        let failure = hygiene.check().first { $0.rule == "Files stayed open after an episode" }
+        #expect(failure?.detail.contains("100 in ") == true)
+        #expect(failure?.detail.contains("open-0.txt, open-1.txt, open-10.txt, …") == true)
     }
 
     /// Before/After coming on mid-drag ends the drag (§23, 2026-11-22; found by the monkey, seed 6031): the canvas edge

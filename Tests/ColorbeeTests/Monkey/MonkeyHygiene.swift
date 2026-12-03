@@ -63,21 +63,23 @@ enum MonkeyLeaks {
 }
 
 /// What the monkey must never touch (monkey hardening, S3 and S4): Colorbee's preferences, the settings folders, the network.
-/// Taken once before the run and compared after each episode.
+/// Taken before the run and compared after each episode. A change is reported once and then watched from: another copy
+/// of Colorbee may make it, and the other checks must keep running (monkey, 2026-12-02).
 @MainActor
 struct MonkeyHygiene {
-    private let defaults: [String: String]
-    private let folders: [String: [String]]
+    private var defaults: [String: String]
+    private var folders: [String: [String]]
     private let sockets: Int
-    /// Colorbee's own open files once the first episodes have run: the most seen in them.
+    /// Colorbee's own open files once the first episodes have run: the most seen in them, and which they were.
     private var files: Int
+    private var filesAtStart: Set<String> = []
     private var episodes = 0
 
     static let watchedFolders = [SettingsFolder.everyday, SettingsFolder.testBuilds]
 
     static func take() -> MonkeyHygiene {
         MonkeyHygiene(defaults: preferences(), folders: Dictionary(uniqueKeysWithValues: watchedFolders.map { ($0.path, listing(of: $0)) }),
-                      sockets: openDescriptors().sockets, files: openDescriptors().files)
+                      sockets: openDescriptors().sockets, files: openDescriptors().files.count)
     }
 
     /// Colorbee's saved preferences, each as text, so a change shows which one.
@@ -100,22 +102,22 @@ struct MonkeyHygiene {
     /// This process's open internet sockets, and its open files (history's scratch files among them). Files of the
     /// system's own (fonts, Vision's models, dictionaries), opened once on first use and kept, aren't counted
     /// (monkey, 2026-11-22 finding 7).
-    static func openDescriptors() -> (sockets: Int, files: Int) {
+    static func openDescriptors() -> (sockets: Int, files: [String]) {
         let pid = getpid()
         let size = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nil, 0)
-        guard size > 0 else { return (0, 0) }
+        guard size > 0 else { return (0, []) }
         let count = Int(size) / MemoryLayout<proc_fdinfo>.stride
         var descriptors = [proc_fdinfo](repeating: proc_fdinfo(), count: count + 16)
         let used = descriptors.withUnsafeMutableBytes { proc_pidinfo(pid, PROC_PIDLISTFDS, 0, $0.baseAddress, Int32($0.count)) }
-        guard used > 0 else { return (0, 0) }
-        var sockets = 0, files = 0
+        guard used > 0 else { return (0, []) }
+        var sockets = 0, files: [String] = []
         for descriptor in descriptors.prefix(Int(used) / MemoryLayout<proc_fdinfo>.stride) {
             switch Int32(descriptor.proc_fdtype) {
             case PROX_FDTYPE_VNODE:
                 var info = vnode_fdinfowithpath()
                 let read = proc_pidfdinfo(pid, descriptor.proc_fd, PROC_PIDFDVNODEPATHINFO, &info, Int32(MemoryLayout<vnode_fdinfowithpath>.size))
                 let path = read > 0 ? withUnsafeBytes(of: info.pvip.vip_path) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) } : ""
-                if !["/System/", "/Library/", "/usr/", "/Applications/"].contains(where: path.hasPrefix) { files += 1 }
+                if !["/System/", "/Library/", "/usr/", "/Applications/"].contains(where: path.hasPrefix) { files.append(path) }
             case PROX_FDTYPE_SOCKET:
                 var info = socket_fdinfo()
                 let read = proc_pidfdinfo(pid, descriptor.proc_fd, PROC_PIDFDSOCKETINFO, &info, Int32(MemoryLayout<socket_fdinfo>.size))
@@ -129,37 +131,50 @@ struct MonkeyHygiene {
 
     /// After an episode: nothing above changed, and no files were left open. Another copy of Colorbee running (Leah's
     /// everyday one) shares the preferences and folders, so a change it made is said to be possible.
-    mutating func check() -> MonkeyFailure? {
+    mutating func check() -> [MonkeyFailure] {
+        var failures: [MonkeyFailure] = []
+        episodes += 1
         let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "").count > 1
         let maybe = others ? " Another copy of Colorbee was running and may have made this change." : ""
         let now = Self.preferences()
         if now != defaults {
             let changed = Set(now.keys).union(defaults.keys).filter { now[$0] != defaults[$0] }.sorted()
-            return MonkeyFailure(rule: "The monkey changed Colorbee's preferences",
-                                 detail: "Changed: \(changed.joined(separator: ", ")). Tests must never save a preference.\(maybe)")
+            failures.append(MonkeyFailure(rule: "The monkey changed Colorbee's preferences",
+                                          detail: "Changed: \(changed.joined(separator: ", ")). Tests must never save a preference.\(maybe)"))
+            defaults = now
         }
         for folder in Self.watchedFolders {
             let was = folders[folder.path] ?? [], listing = Self.listing(of: folder)
-            guard listing == was else {
-                let changed = Set(listing).symmetricDifference(was).map { $0.split(separator: " ").first.map(String.init) ?? $0 }
-                return MonkeyFailure(rule: "The monkey wrote to a settings folder",
-                                     detail: "In \(folder.lastPathComponent): \(Set(changed).sorted().joined(separator: ", ")).\(maybe)")
-            }
+            guard listing != was else { continue }
+            let changed = Set(listing).symmetricDifference(was).map { $0.split(separator: " ").first.map(String.init) ?? $0 }
+            failures.append(MonkeyFailure(rule: "The monkey wrote to a settings folder",
+                                          detail: "In \(folder.lastPathComponent): \(Set(changed).sorted().joined(separator: ", ")).\(maybe)"))
+            folders[folder.path] = listing
         }
         let open = Self.openDescriptors()
         if open.sockets > sockets {
-            return MonkeyFailure(rule: "Colorbee opened a network connection", detail: "\(open.sockets - sockets) internet socket\(open.sockets - sockets == 1 ? "" : "s") open. Colorbee does no networking at all.")
+            failures.append(MonkeyFailure(rule: "Colorbee opened a network connection", detail: "\(open.sockets - sockets) internet socket\(open.sockets - sockets == 1 ? "" : "s") open. Colorbee does no networking at all."))
         }
-        episodes += 1
         if episodes <= 5 {
-            files = max(files, open.files)
-            return nil
+            if open.files.count >= files { (files, filesAtStart) = (open.files.count, Set(open.files)) }
+            return failures
         }
         // About one picture in ten is held a while by the test run itself (MonkeyLeaks), its history's scratch file open
         // with it: a few an hour. Scratch files left open by every episode would pass this within a hundred or so.
-        if open.files > files + 40 + episodes / 20 {
-            return MonkeyFailure(rule: "Files stayed open after an episode", detail: "\(open.files) files open, \(files) at the start.")
+        if open.files.count > files + 40 + episodes / 20 {
+            failures.append(MonkeyFailure(rule: "Files stayed open after an episode",
+                                          detail: "\(open.files.count) files open, \(files) at the start. \(Self.describe(open.files.filter { !filesAtStart.contains($0) }))"))
         }
-        return nil
+        return failures
+    }
+
+    /// Files opened since the start, by folder, with a few names from each, so a report says what they were.
+    private static func describe(_ paths: [String]) -> String {
+        let byFolder = Dictionary(grouping: paths) { path in path.isEmpty ? "(no path)" : (path as NSString).deletingLastPathComponent }
+        let parts = byFolder.sorted { $0.value.count > $1.value.count }.prefix(6).map { folder, paths in
+            let names = paths.map { ($0 as NSString).lastPathComponent }.sorted().prefix(3).joined(separator: ", ")
+            return "\(paths.count) in \(folder) (\(names)\(paths.count > 3 ? ", …" : ""))"
+        }
+        return "Opened since: " + (parts.isEmpty ? "none of them new." : parts.joined(separator: "; ") + ".")
     }
 }

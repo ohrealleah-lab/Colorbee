@@ -534,11 +534,13 @@ struct MonkeyTests {
                 }
             }
             for failure in await Self.afterEpisode(seed: seed, hygiene: &hygiene) { note(failure, seed: seed) }
+            MonkeyLeaks.tally(episode.steps.map(\.kind))
             episodes += 1
             steps += episode.steps.count
             // Lets the app's own queued work run between episodes.
             try? await Task.sleep(for: .milliseconds(2))
         }
+        await MonkeyLeaks.rest(seconds: 30)
         try? FileManager.default.removeItem(at: inProgress)
         let report = Self.writeReport(found: found, episodes: episodes, steps: steps, started: started, finished: Date(), to: folder)
         print("Monkey report: \(report.path)")
@@ -597,7 +599,7 @@ struct MonkeyTests {
         } else {
             text += ", still running"
         }
-        text += ". \(episodes) pictures (one in sixteen large), \(steps) steps. Auto-Redact found something to cover \(autoRedacts.found) of \(autoRedacts.tried) times. \(MonkeyLeaks.strays) of the last \(MonkeyLeaks.checked) episodes left their editor held in memory (about one in ten is the test run itself; most would be a leak, and is reported).\n\n"
+        text += ". \(episodes) pictures (one in sixteen large), \(steps) steps. Auto-Redact found something to cover \(autoRedacts.found) of \(autoRedacts.tried) times. \(MonkeyLeaks.strays) of the last \(MonkeyLeaks.checked) episodes left their editor held in memory (about one in ten is the test run itself, whose autorelease pool is never emptied; most would be a leak, and is reported).\n\n"
         if found.isEmpty {
             text += "No rule was broken.\n"
         } else {
@@ -606,6 +608,7 @@ struct MonkeyTests {
                 text += "\n## \(number + 1). Seen \(failure.count) time\(failure.count == 1 ? "" : "s")\n\n\(failure.text)"
             }
         }
+        text += MonkeyLeaks.diagnosis
         try? text.write(to: file, atomically: true, encoding: .utf8)
         return file
     }

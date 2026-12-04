@@ -42,14 +42,24 @@ enum MonkeyLeaks {
     private(set) static var strays = 0
 
     /// After an episode, and a moment for background work to let go. About one episode in ten leaves its editor held
-    /// by the test run's own suspended work (traced 2026-11-21: a closed window's canvas frees its editor); a real leak
-    /// holds every episode's, so it's reported once most episodes leave one (`limit` episodes checked at least).
+    /// by the test run itself, for good: AppKit autoreleases the canvas view in many steps, and the monkey runs inside
+    /// XCTest's wait on the main thread, whose autorelease pool is never emptied; Colorbee's own event loop empties it
+    /// after every event (traced 2026-11-21 and 2026-12-03 with `leaks --traceTree`). A real leak holds every episode's,
+    /// so it's reported once most episodes leave one (`limit` episodes checked at least). A held editor's histories are
+    /// cleared, closing their scratch files: left open they piled up past the open-files check in a long run
+    /// (2026-12-03). Editors let go of as they should are untouched, so a history that doesn't close its file is still
+    /// caught.
     static func check(limit: Int = 20) async -> MonkeyFailure? {
         for _ in 0..<80 where made.contains(where: { !$0.isGone }) {
             try? await Task.sleep(for: .milliseconds(25))
         }
         checked += 1
-        if made.contains(where: { $0.editor != nil }) { strays += 1 }
+        lastWasStray = made.contains(where: { $0.editor != nil })
+        for held in made { held.editor?.pages.pages.forEach { $0.history.removeAll() } }
+        if lastWasStray { strays += 1 }
+        episode += 1
+        lingering += made.filter { $0.editor != nil }.map { ($0, episode) }
+        lingering.removeAll { $0.weak.editor == nil }
         made = []
         guard checked >= limit, strays * 2 > checked else { return nil }
         defer { (checked, strays) = (0, 0) }
@@ -58,6 +68,56 @@ enum MonkeyLeaks {
     }
 
     static func forget() { made = [] }
+
+    // Diagnosis (monkey, 2026-12-03, files left open): whether held editors are ever let go, and which steps the
+    // episodes that leave one share.
+    private static var lingering: [(weak: Weak, since: Int)] = []
+    private static var episode = 0
+    private(set) static var lastWasStray = false
+    private static var kinds = (all: [String: Int](), held: [String: Int](), episodes: 0, heldEpisodes: 0)
+    private(set) static var afterRest: Int?
+
+    static func tally(_ steps: [String]) {
+        kinds.episodes += 1
+        if lastWasStray { kinds.heldEpisodes += 1 }
+        for kind in Set(steps) {
+            kinds.all[kind, default: 0] += 1
+            if lastWasStray { kinds.held[kind, default: 0] += 1 }
+        }
+    }
+
+    /// At the end: a rest with nothing running, then how many are still held.
+    static func rest(seconds: Int) async {
+        try? await Task.sleep(for: .seconds(seconds))
+        lingering.removeAll { $0.weak.editor == nil }
+        afterRest = lingering.count
+        // For tracing with `leaks --traceTree`: says where the held editors are, then waits.
+        guard let hold = ProcessInfo.processInfo.environment["COLORBEE_MONKEY_HOLD"].flatMap(Int.init), !lingering.isEmpty else { return }
+        let addresses = lingering.compactMap { $0.weak.editor.map { "\(Unmanaged.passUnretained($0).toOpaque())" } }
+        let folder = ProcessInfo.processInfo.environment["COLORBEE_MONKEY_REPORT"] ?? NSTemporaryDirectory()
+        try? "\(getpid())\n\(addresses.joined(separator: "\n"))\n".write(toFile: folder + "/Held Editors.txt", atomically: true, encoding: .utf8)
+        try? await Task.sleep(for: .seconds(hold))
+    }
+
+    static var diagnosis: String {
+        lingering.removeAll { $0.weak.editor == nil }
+        let ages = lingering.map { episode - $0.since }
+        var text = "\n## Held pictures (diagnosis, not a rule)\n\n"
+        text += "Still held now: \(lingering.count), \(ages.filter { $0 >= 100 }.count) of them for 100 episodes or more, the oldest for \(ages.max() ?? 0)."
+        if let afterRest { text += " After a 30-second rest at the end: \(afterRest)." }
+        let scratch = MonkeyHygiene.openDescriptors().files.filter { $0.contains("colorbee-history-") }.count
+        text += " History scratch files open now: \(scratch)."
+        text += "\n\nSteps found more often in the \(kinds.heldEpisodes) episodes that left their editor held than in all \(kinds.episodes):\n\n"
+        let ratios = kinds.all.compactMap { kind, all -> (String, Double, Double)? in
+            guard all >= 20, kinds.heldEpisodes > 0 else { return nil }
+            let held = Double(kinds.held[kind] ?? 0) / Double(kinds.heldEpisodes), every = Double(all) / Double(kinds.episodes)
+            return (kind, held, every)
+        }.sorted { $0.1 / $0.2 > $1.1 / $1.2 }
+        for (kind, held, every) in ratios.prefix(10) {
+            text += "- \(kind): in \(Int(held * 100))% of held episodes, \(Int(every * 100))% of all\n"
+        }
+        return text
+    }
 
     static func resetCounts() { (checked, strays) = (0, 0) }
 }
@@ -159,8 +219,8 @@ struct MonkeyHygiene {
             if open.files.count >= files { (files, filesAtStart) = (open.files.count, Set(open.files)) }
             return failures
         }
-        // About one picture in ten is held a while by the test run itself (MonkeyLeaks), its history's scratch file open
-        // with it: a few an hour. Scratch files left open by every episode would pass this within a hundred or so.
+        // A picture the test run itself holds has its histories cleared (MonkeyLeaks), so its scratch files close.
+        // Scratch files left open by every episode would pass this within a hundred or so.
         if open.files.count > files + 40 + episodes / 20 {
             failures.append(MonkeyFailure(rule: "Files stayed open after an episode",
                                           detail: "\(open.files.count) files open, \(files) at the start. \(Self.describe(open.files.filter { !filesAtStart.contains($0) }))"))

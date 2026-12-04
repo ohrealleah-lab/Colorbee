@@ -1291,8 +1291,10 @@ Colorbee is sandboxed, macOS flags the files Colorbee saves too, the same as Pre
    - **Settings move into the sandbox:** a container migration list in the app moves `~/Library/Application
      Support/Colorbee` into Colorbee's own folder on first launch, so custom colors, clipboard history, redaction
      patterns, filters, shortcuts and tool settings carry over.
-   - **An App Store build:** `make appstore` signs with Apple Distribution and makes the package for App Store
-     Connect. `make beta` keeps working.
+   - **An App Store build:** moved to 37b (2026-12-03), where the certificates and the App Store Connect record
+     it needs are made. `make beta` keeps working, now sandboxed.
+   - **Test builds stay unsandboxed** (Leah, 2026-12-03): `make sandbox-check` runs Colorbee sandboxed and checks
+     itself inside the sandbox instead. Beta 9 is the sandboxed everyday copy for the week of use.
    - **Help:** a short "If macOS says a picture can't be opened" page: right-click ▸ Open in Colorbee, File ▸ Open, or
      Privacy & Security ▸ Open Anyway.
 2. **Touches:** `project.yml` (entitlements, signing, the migration list), a new `Colorbee.entitlements`,
@@ -1310,8 +1312,8 @@ Colorbee is sandboxed, macOS flags the files Colorbee saves too, the same as Pre
      the extra-copies note in memory).
    - Questions: Q37.1 to Q37.3.
 4. **Size:** M–L. **Opus, high.**
-5. **Done when:** `make test` is green with the sandbox on, Leah has used the sandboxed build every day for at least a
-   week with nothing lost, and the full checklist above passes her hand test.
+5. **Done when:** `make test` and `make sandbox-check` are green, Leah has used the sandboxed beta 9 every day for at
+   least a week with nothing lost, and the full checklist above passes her hand test.
 
 #### 37b. Store listing and submission
 
@@ -1319,6 +1321,8 @@ Colorbee is sandboxed, macOS flags the files Colorbee saves too, the same as Pre
    - **The App Store Connect record:** name, bundle ID, category (Graphics & Design), age rating, price, and "Data Not
      Collected" for privacy. Export compliance is "no encryption" (`ITSAppUsesNonExemptEncryption` = NO).
    - **The listing:** subtitle, description, keywords and screenshots, drafted by Claude for Leah to edit.
+   - **`make appstore`** (from 37a): signs with Apple Distribution, with the provisioning profile, and makes the
+     package for App Store Connect.
    - **A support page and a privacy policy:** Apple asks for both web addresses. One short page each is enough.
    - **TestFlight first:** Leah installs the uploaded build through TestFlight and tries it before it goes to review.
 2. **Leah does:** signs in to App Store Connect, makes the certificates, uploads (Claude prepares everything and walks

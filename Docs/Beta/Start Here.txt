@@ -18,6 +18,10 @@ INSTALLING
 2. Open it. macOS may say it was downloaded from the internet; click Open.
    Colorbee is signed and checked by Apple, so you won't need to change any
    security settings.
+3. Colorbee runs in Apple's App Sandbox, as Mac App Store apps do: it can
+   only open and save the pictures you choose. The first time this version
+   opens, macOS copies the settings from an earlier beta (custom colors,
+   Clipboard History, filters, shortcuts) into Colorbee's own folder.
 
 
 HOW TO USE IT

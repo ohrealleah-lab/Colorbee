@@ -382,7 +382,7 @@ public final class History {
     public func redoes(redactionWithin count: Int) -> Bool { redoStack.suffix(count).contains(where: \.isRedaction) }
     /// How much has been written to the spill file, for tests.
     var spillFileSize: UInt64 { spillStore?.end ?? 0 }
-    var spilledEntryCount: Int { (undoStack + redoStack).filter(\.isSpilled).count }
+    public var spilledEntryCount: Int { (undoStack + redoStack).filter(\.isSpilled).count }
 
     public func beginEdit(_ name: String, on canvas: Canvas) -> Edit {
         Edit(name: name, canvas: canvas)

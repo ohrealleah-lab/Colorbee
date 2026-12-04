@@ -32,6 +32,9 @@ final class ImageDocument: NSDocument {
     /// it's one plain layer again it saves into that file (stage 34c). Never set for a copy (a PDF, RAW photo,
     /// animated GIF or multi-page TIFF), which had no file to go back to.
     private(set) var originalFile: OriginalFile?
+    /// The original file reached through its bookmark after a relaunch: sandboxed, that's the only way back to it
+    /// (stage 37a). Let go when the window closes.
+    private var reachedOriginal: URL?
 
     /// Where Save and Export panels start: the file's own folder, or the folder of the picture it came from. Nil
     /// leaves the Mac's usual last-used folder.
@@ -345,6 +348,10 @@ final class ImageDocument: NSDocument {
         coder.encode(originalFile?.url, forKey: "ColorbeeOriginalFile")
         coder.encode(originalFile?.type, forKey: "ColorbeeOriginalType")
         coder.encode(originalFile?.modified, forKey: "ColorbeeOriginalModified")
+        if let url = originalFile?.url,
+           let bookmark = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil) {
+            coder.encode(bookmark as NSData, forKey: "ColorbeeOriginalBookmark")
+        }
         // A redaction not yet saved still warns about the file's earlier versions after a relaunch, once the project
         // goes back to its file (review AI, finding 3).
         coder.encode(editor?.redactedSinceSave == true, forKey: "ColorbeeRedactedSinceSave")
@@ -356,12 +363,30 @@ final class ImageDocument: NSDocument {
         if let url = coder.decodeObject(of: NSURL.self, forKey: "ColorbeeOriginalFile") as URL?,
            let type = coder.decodeObject(of: NSString.self, forKey: "ColorbeeOriginalType") as String? {
             originalFile = OriginalFile(url: url, type: type, modified: coder.decodeObject(of: NSDate.self, forKey: "ColorbeeOriginalModified") as Date?)
+            reachOriginal(at: url, bookmark: coder.decodeObject(of: NSData.self, forKey: "ColorbeeOriginalBookmark") as Data?)
         }
         if coder.decodeBool(forKey: "ColorbeeRedactedSinceSave") { editor?.redactedSinceSave = true }
         if let name = coder.decodeObject(of: NSString.self, forKey: "ColorbeeProjectName") as String? {
             projectName = name
             windowControllers.forEach { $0.synchronizeWindowTitleWithDocumentName() }
         }
+    }
+
+    /// Opens the way back to the original file through its bookmark. Only a file still at the same place counts: one
+    /// moved or renamed since is gone, as without the sandbox, and the project stays a project.
+    private func reachOriginal(at url: URL, bookmark: Data?) {
+        guard reachedOriginal == nil, let bookmark else { return }
+        var stale = false
+        guard let reached = try? URL(resolvingBookmarkData: bookmark, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &stale),
+              reached.standardizedFileURL.path == url.standardizedFileURL.path,
+              reached.startAccessingSecurityScopedResource() else { return }
+        reachedOriginal = reached
+    }
+
+    override func close() {
+        super.close()
+        reachedOriginal?.stopAccessingSecurityScopedResource()
+        reachedOriginal = nil
     }
 
     override var displayName: String! {

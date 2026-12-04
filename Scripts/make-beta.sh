@@ -33,19 +33,25 @@ derived=build/BetaBuild
 out=build/Beta
 app=$derived/Build/Products/Release/Colorbee.app
 # COLORBEE_BETA marks the everyday copy: only it keeps saved filters in Application Support/Colorbee; every other
-# build keeps them in "Colorbee Test Builds" (SettingsFolder.swift).
+# build keeps them in "Colorbee Test Builds" (SettingsFolder.swift). Every copy Leah uses is sandboxed, as the App
+# Store copy is; test builds aren't, so a rebuild never stops to ask about the sandbox's data (Leah, 2026-12-03).
 
 xcodegen generate --quiet
 xcodebuild -project Colorbee.xcodeproj -scheme Colorbee -configuration Release \
     -destination 'platform=macOS,arch=arm64' -derivedDataPath "$derived" -quiet \
     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Developer ID Application" DEVELOPMENT_TEAM="$team" \
     ENABLE_HARDENED_RUNTIME=YES OTHER_CODE_SIGN_FLAGS=--timestamp CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
+    CODE_SIGN_ENTITLEMENTS=Sources/Colorbee/Colorbee.entitlements \
     SWIFT_ACTIVE_COMPILATION_CONDITIONS=COLORBEE_BETA \
     "${versioning[@]}" clean build
 codesign --verify --strict --deep "$app"
 # Apple refuses apps that allow debugger attachment.
 if codesign -d --entitlements - --xml "$app" 2>/dev/null | grep -q get-task-allow; then
     echo "The app still allows debugging (get-task-allow); Apple would reject it." >&2
+    exit 1
+fi
+if ! codesign -d --entitlements - --xml "$app" 2>/dev/null | grep -q com.apple.security.app-sandbox; then
+    echo "The app isn't sandboxed." >&2
     exit 1
 fi
 

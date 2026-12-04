@@ -8,7 +8,7 @@ BENCH   := $(DERIVED)/Build/Products/Release/Colorbee.app/Contents/MacOS/Colorbe
 LSREGISTER := /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 FORGET_DEBUG := status=$$?; $(LSREGISTER) -u "$(CURDIR)/$(APP)" 2>/dev/null; exit $$status
 
-.PHONY: known-good monkey monkey-release gen build test core app-test coverage perf run bench beta help help-index help-shots open clean
+.PHONY: known-good monkey monkey-release sandbox-check gen build test core app-test coverage perf run bench beta help help-index help-shots open clean
 
 gen:
 	xcodegen generate --quiet
@@ -119,6 +119,11 @@ run: gen
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release \
 		-destination 'platform=macOS,arch=arm64' -derivedDataPath $(DERIVED) -quiet build
 	open $(DERIVED)/Build/Products/Release/Colorbee.app
+
+# Colorbee built sandboxed, as Leah's copies are, checks itself inside the sandbox (stage 37a): settings, scratch files,
+# history on disk, help, text recognition, and a picture going back to its file. A window opens in the background.
+sandbox-check:
+	Scripts/sandbox-check.sh
 
 bench: gen
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release \

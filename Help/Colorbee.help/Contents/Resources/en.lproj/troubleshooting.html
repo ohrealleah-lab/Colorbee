@@ -6,7 +6,7 @@
     <title>Troubleshooting</title>
     <meta name="AppleTitle" content="Troubleshooting">
     <meta name="description" content="Answers to common surprises in Colorbee, and how to report a problem.">
-    <meta name="keywords" content="troubleshooting, problem, greyed out, disabled, can't, locked layer, project, colorproj, undo selection, RAW, camera not supported, no text found, no subject found, remove smears, crash, report">
+    <meta name="keywords" content="troubleshooting, problem, greyed out, disabled, can't, locked layer, project, colorproj, undo selection, RAW, camera not supported, no text found, no subject found, remove smears, not opened, could not verify, malware, open with, crash, report">
     <link rel="stylesheet" href="../shared/help.css">
 </head>
 <body>
@@ -53,6 +53,15 @@
     <a name="raw"></a>
     <h2>A RAW photo won't open</h2>
     <p>Colorbee reads the RAW files macOS can read. A camera newer than your version of macOS may not be supported yet; updating macOS usually adds it. In the meantime, open a JPEG or HEIC from the camera.</p>
+
+    <a name="not-opened"></a>
+    <h2>macOS says a picture was "Not Opened"</h2>
+    <p>macOS can refuse a picture that another app saved, such as Preview or Colorbee itself, when you open it with Open With ▸ Colorbee. It's a macOS safety check on files from apps like these, and it happens with other apps too, not only Colorbee. Any of these opens the picture:</p>
+    <ul>
+        <li>In Colorbee, choose File ▸ Open… and pick the picture.</li>
+        <li>In Finder, right-click the picture and choose Open in Colorbee. Depending on your Mac, it may be inside the Services or Quick Actions submenu.</li>
+        <li>Make Colorbee the app that opens that kind of picture, in Colorbee ▸ Settings ▸ General, then double-click it.</li>
+    </ul>
 
     <a name="report"></a>
     <h2>"Too large to edit"</h2>

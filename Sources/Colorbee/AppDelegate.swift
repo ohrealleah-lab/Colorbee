@@ -31,6 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.servicesProvider = services
         NSUpdateDynamicServices()
         ImageDocument.removeShareFolders()
+        SandboxCheck.startIfRequested()
     }
 
     /// Paste into New Image with no window open, the usual way to start on a screenshot (review M, finding 1).

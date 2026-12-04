@@ -44,6 +44,8 @@ targets:
         LSApplicationCategoryType: public.app-category.graphics-design
         NSHumanReadableCopyright: Colorbee beta, for testing only.
         NSPrincipalClass: NSApplication
+        # Colorbee uses no encryption at all, so App Store Connect needn't ask (stage 37).
+        ITSAppUsesNonExemptEncryption: false
         NSServices:
           - NSMenuItem:
               default: Open in Colorbee

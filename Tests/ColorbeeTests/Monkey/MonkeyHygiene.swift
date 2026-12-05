@@ -109,7 +109,8 @@ enum MonkeyLeaks {
         text += " History scratch files open now: \(scratch)."
         text += "\n\nSteps found more often in the \(kinds.heldEpisodes) episodes that left their editor held than in all \(kinds.episodes):\n\n"
         let ratios = kinds.all.compactMap { kind, all -> (String, Double, Double)? in
-            guard all >= 20, kinds.heldEpisodes > 0 else { return nil }
+            // A step must come up often enough to mean something: rare ones top the list by chance (monkey, 2026-12-05).
+            guard Double(all) >= Double(kinds.episodes) * 0.05, (kinds.held[kind] ?? 0) >= 10 else { return nil }
             let held = Double(kinds.held[kind] ?? 0) / Double(kinds.heldEpisodes), every = Double(all) / Double(kinds.episodes)
             return (kind, held, every)
         }.sorted { $0.1 / $0.2 > $1.1 / $1.2 }
@@ -138,7 +139,10 @@ struct MonkeyHygiene {
     static let watchedFolders = [SettingsFolder.everyday, SettingsFolder.testBuilds]
 
     static func take() -> MonkeyHygiene {
-        MonkeyHygiene(defaults: preferences(), folders: Dictionary(uniqueKeysWithValues: watchedFolders.map { ($0.path, listing(of: $0)) }),
+        // Clipboard History makes its empty folder on first use. Make it now, or once the sandboxed everyday copy has
+        // moved the old folder into its container, that first use reads as the monkey writing (monkey, 2026-12-05).
+        _ = ClipboardHistory.shared
+        return MonkeyHygiene(defaults: preferences(), folders: Dictionary(uniqueKeysWithValues: watchedFolders.map { ($0.path, listing(of: $0)) }),
                       sockets: openDescriptors().sockets, files: openDescriptors().files.count)
     }
 

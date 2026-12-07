@@ -529,9 +529,7 @@ enum MonkeyStep: CustomStringConvertible {
                 editor.endRetouchBrush()
             }
             // Remove and Spot Heal fill, and the Clone Stamp matches tone, in the background: wait for them.
-            for _ in 0..<400 where editor.fillProgress != nil || editor.fillingArea != nil || editor.isMatchingTone || editor.pendingTone != nil {
-                try? await Task.sleep(for: .milliseconds(25))
-            }
+            await Self.settle(editor)
         case let .photoLayer(edit):
             editor.addAdjustmentLayer(.photo(edit), named: "Adjust Photo")
         case let .photoSetting(edit):
@@ -801,9 +799,14 @@ extension MonkeyStep {
     @MainActor static var copied: (pixels: PixelBuffer, place: IntPoint)?
 
     /// Waits, ten seconds at most, for whatever a step started in the background: a fill or tone match, a subject or
-    /// eye search, a changed selection or range, an effect's preview.
+    /// eye search, a changed selection or range, an effect's preview. A Remove or Spot Heal fill gets a minute: over a
+    /// large area in a Debug build it can take longer than ten seconds, and its step then landed in the next one's
+    /// (monkey, 2026-12-06).
     @MainActor
     static func settle(_ editor: Editor) async {
+        for _ in 0..<2400 where editor.fillProgress != nil || editor.fillingArea != nil {
+            try? await Task.sleep(for: .milliseconds(25))
+        }
         for _ in 0..<400 where editor.fillProgress != nil || editor.fillingArea != nil || editor.isMatchingTone || editor.pendingTone != nil
             || editor.isFindingSubject || editor.isFindingEyes || editor.isWorkingOnSelectionChange || editor.rangeRunning
             || editor.previewRunning || editor.previewWanted || editor.effectPreviewScheduled || editor.straightenRunning {

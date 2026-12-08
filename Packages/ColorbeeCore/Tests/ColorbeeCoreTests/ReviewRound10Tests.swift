@@ -231,6 +231,41 @@ struct ReviewRound10Tests {
         #expect(canvas.layers.count == 1 && canvas.flattened().contentHash() == look)
     }
 
+    /// A crop, resize or turn reaches only the masks on the picture at the time, so a deleted or applied mask brought
+    /// back out of order would be the wrong size once ⌘Z went back past it (the overnight monkey, 2026-12-07).
+    @Test func undoOnActiveLayerWontBringBackAMaskAnOlderResizeMissed() throws {
+        for applying in [false, true] {
+            for turning in [false, true] {
+                let (canvas, history) = picture()
+                let look = canvas.flattened().contentHash(), start = history.undoCount
+                LayerActions.addMask(.revealAll, canvas: canvas, history: history, context: context)
+                let edit = history.beginEdit("Brush", on: canvas)
+                edit.willModify(IntRect(x: 0, y: 0, width: 8, height: 16), in: canvas.paintLayer)
+                canvas.paintLayer.buffer.fill(.black, in: IntRect(x: 0, y: 0, width: 8, height: 16))
+                history.commit(edit)
+                #expect(LayerActions.setMaskEnabled(false, canvas: canvas, history: history))
+                if turning {
+                    #expect(ImageActions.transform(.rotate90Clockwise, canvas: canvas, history: history, context: context))
+                } else {
+                    #expect(ImageActions.resizeCanvas(to: IntSize(width: 40, height: 9), canvas: canvas, history: history, context: context))
+                }
+                if applying {
+                    #expect(LayerActions.applyMask(canvas: canvas, history: history, context: context))
+                } else {
+                    #expect(LayerActions.deleteMask(canvas: canvas, history: history, context: context))
+                }
+                let label = "applying \(applying), turning \(turning)"
+                #expect(history.undoOnLayerActionName(canvas.activeLayer.id, canvas: canvas) == nil, "\(label)")
+                #expect(!history.undoOnLayer(canvas.activeLayer.id, canvas: canvas), "\(label)")
+                while history.undoCount > start {
+                    history.undo(on: canvas)
+                    #expect(canvas.allLayers.allSatisfy { $0.buffer.size == canvas.size }, "\(label)")
+                }
+                #expect(canvas.flattened().contentHash() == look, "\(label)")
+            }
+        }
+    }
+
     @Test func undoingACropPastAMaskBroughtBackOutOfOrderDoesntCrash() {
         let (canvas, history) = picture()
         let look = canvas.flattened().contentHash()

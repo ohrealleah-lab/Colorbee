@@ -656,6 +656,13 @@ public final class History {
                 guard changedThisLayer else { continue }
                 // Going into or out of a group changes the stack's shape, not just this layer (stage 26).
                 guard record.settings.groupID == currentRecord.settings.groupID else { return nil }
+                // A mask brought back that the layer no longer has: an older crop, resize or turn reached only the
+                // masks on the picture then, so ⌘Z back past it would leave this one the wrong size (the overnight
+                // monkey, 2026-12-07). Plain Undo still takes the step back.
+                if let mask = record.mask, mask !== currentRecord.mask,
+                   undoStack[..<index].contains(where: { $0.geometry != nil || $0.transform != nil || $0.replacesPicture }) {
+                    return nil
+                }
                 // Only a step that changed just this layer, and kept the same layers in the same order, stands alone.
                 let others = zip(before.records, now.records).allSatisfy { a, b in
                     a.layer === b.layer && (a.layer.id == layer || a.matches(b))

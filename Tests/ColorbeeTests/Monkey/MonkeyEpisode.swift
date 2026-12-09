@@ -225,7 +225,7 @@ struct MonkeyEpisode {
                 editor.redactedSinceSave = false
                 editor.lastRedaction = []
             }
-            let pagesBefore = MonkeyRules.pageHistories(of: editor), marksBefore = marks.count
+            let pagesBefore = MonkeyRules.pageHistories(of: editor), marksBefore = marks.count, netBefore = marks.net
             let locksBefore = step.mayChangeLockedLayers ? [:] : MonkeyRules.lockedLayers(of: canvas)
             let snapshotGoneTo: UUID? = if case let .goToSnapshot(index) = step, !editor.history.snapshots.isEmpty {
                 editor.history.snapshots[index % editor.history.snapshots.count].id
@@ -248,7 +248,8 @@ struct MonkeyEpisode {
                 switch step {
                 // A preview step is marked only at Apply; an autosave while the bar is open is checked below, then Cancel.
                 case .saveAndReopen, .forgetHistory, .effectDialog(_, _, _, _, _, .autosaveAtOnce): break
-                default: try MonkeyRules.checkMarked(editor, before: pagesBefore, marked: marks.count > marksBefore)
+                default: try MonkeyRules.checkMarked(editor, before: pagesBefore, marked: marks.count > marksBefore,
+                                                      leftMarked: marks.net != netBefore)
                 }
                 // A step that resizes the canvas resizes every layer, locked ones too, as Canvas Size does.
                 if editor.page === shownPage, editor.canvas.size == sizeBefore {

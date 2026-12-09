@@ -97,10 +97,12 @@ struct MonkeyTests {
         let before = MonkeyRules.pageHistories(of: editor)
         // Straight into the core, past `recordingChanges`, as a command that forgot to mark the document would.
         ImageActions.setTransparentBackground(!editor.canvas.hasTransparentBackground, canvas: editor.canvas, history: editor.history)
-        #expect(throws: MonkeyFailure.self) { try MonkeyRules.checkMarked(editor, before: before, marked: false) }
+        #expect(throws: MonkeyFailure.self) { try MonkeyRules.checkMarked(editor, before: before, marked: false, leftMarked: false) }
         let now = MonkeyRules.pageHistories(of: editor)
-        #expect(throws: MonkeyFailure.self) { try MonkeyRules.checkMarked(editor, before: now, marked: true) }
-        #expect(throws: Never.self) { try MonkeyRules.checkMarked(editor, before: before, marked: true) }
+        #expect(throws: MonkeyFailure.self) { try MonkeyRules.checkMarked(editor, before: now, marked: true, leftMarked: true) }
+        #expect(throws: Never.self) { try MonkeyRules.checkMarked(editor, before: before, marked: true, leftMarked: true) }
+        // An undo and its redo mark it twice and leave it as it was (monkey, 2026-12-08).
+        #expect(throws: Never.self) { try MonkeyRules.checkMarked(editor, before: now, marked: true, leftMarked: false) }
     }
 
     /// A locked layer that changes, or paint on locked transparent pixels, is caught (R10).

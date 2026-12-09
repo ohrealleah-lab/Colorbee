@@ -388,8 +388,10 @@ enum MonkeyStep: CustomStringConvertible {
         case let .editText(index, words):
             let texts = editor.canvas.layers.indices.filter { editor.canvas.layers[$0].text != nil }
             guard !texts.isEmpty else { return }
-            editor.editText(layerAt: texts[((index % texts.count) + texts.count) % texts.count])
-            guard editor.pendingText != nil else { return }
+            let layer = texts[((index % texts.count) + texts.count) % texts.count], id = editor.canvas.layers[layer].id
+            editor.editText(layerAt: layer)
+            // A refused edit (turned, locked or hidden text) leaves any box already open as it was (monkey, 2026-12-08).
+            guard editor.pendingText?.layerID == id else { return }
             editor.updatePendingText(words)
             editor.commitPendingText()
         case let .redact(points, treatment, cancels):

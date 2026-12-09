@@ -4,13 +4,19 @@ import Darwin
 import Foundation
 @testable import Colorbee
 
-/// Counts each time the document is told it was edited (monkey gaps, R9).
+/// Counts each time the document is told it was edited (monkey gaps, R9), and the change count NSDocument keeps from
+/// those: an undo and its redo cancel out, so closing asks just as it did before them (monkey, 2026-12-08).
 @MainActor
 final class MarkCounter {
     private(set) var count = 0
+    private(set) var net = 0
 
     func watch(_ editor: Editor) {
-        editor.onDocumentChange = { [weak self] _ in self?.count += 1 }
+        editor.onDocumentChange = { [weak self] change in
+            guard let self else { return }
+            count += 1
+            net += change == .undone ? -1 : 1
+        }
     }
 }
 

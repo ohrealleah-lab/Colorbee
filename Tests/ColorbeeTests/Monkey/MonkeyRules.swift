@@ -78,8 +78,10 @@ enum MonkeyRules {
     /// The document is marked edited exactly when its history changes (CLAUDE.md; monkey gaps, R9): a change that isn't
     /// marked isn't autosaved, and closing doesn't ask. A step added or undone, or pages added, removed or moved, must
     /// mark it; nothing recorded must not. (A preview step taken back by Cancel, or older steps written to disk, change
-    /// the history without changing the picture, so either is fine then.)
-    static func checkMarked(_ editor: Editor, before: [(page: ObjectIdentifier, revision: Int, undoCount: Int)], marked: Bool) throws(MonkeyFailure) {
+    /// the history without changing the picture, so either is fine then. An undo and its redo in one burst of input mark it
+    /// twice but leave it as it was, `leftMarked` false: monkey, 2026-12-08.)
+    static func checkMarked(_ editor: Editor, before: [(page: ObjectIdentifier, revision: Int, undoCount: Int)], marked: Bool,
+                            leftMarked: Bool) throws(MonkeyFailure) {
         let now = pageHistories(of: editor)
         let samePages = now.map(\.page) == before.map(\.page)
         let stepped = !samePages || zip(now, before).contains { $0.revision != $1.revision && $0.undoCount != $1.undoCount }
@@ -89,7 +91,7 @@ enum MonkeyRules {
                                 detail: samePages ? "History changed, but the document wasn't told, so autosave wouldn't save it and closing wouldn't ask."
                                     : "The pages changed, but the document wasn't told, so autosave wouldn't save it and closing wouldn't ask.")
         }
-        if !recorded, marked {
+        if !recorded, marked, leftMarked {
             throw MonkeyFailure(rule: "The document was marked edited with nothing changed", detail: "History recorded nothing, but closing would now ask to save.")
         }
     }

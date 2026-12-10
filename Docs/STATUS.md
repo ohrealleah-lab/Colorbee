@@ -13,6 +13,7 @@ _Last updated: 2026-12-09 · 897 core tests and 427 app tests passing (the overn
 
 Each link jumps to that test's numbered steps. When a test passes, its line comes off this list.
 
+- [The Dock menu](#test-the-dock-menu): New Image and Paste into New Image, in a `make run` build
 - [Undo on Active Layer and a deleted mask](#test-undo-on-active-layer-and-a-deleted-mask) (the 2026-12-07 monkey crash), in a `make run` build
 - [Stage 37a: the sandboxed beta 9](#test-stage-37a-the-sandboxed-beta-9), once beta 9 is installed, plus a week of everyday use on it (Q37.3)
 
@@ -463,6 +464,25 @@ Logs in `build/soak-results*.txt` (not committed).
 7. **Warning on quit.** Open two duplicated copies of E1 Screenshot.png, Auto-Redact each (Solid Fill, Apply), then ⌘Q. Expect the message on each window in turn; after the second answer, Colorbee quits. Reopen both: the redactions are there.
 
 ## Not yet checked by hand
+
+### Test: The Dock menu
+
+Use a `make run` build. The picture is a screenshot you take in step 3.
+
+1. Quit any Colorbee that's open, then `make run`.
+2. Click on a Finder window, so Colorbee isn't in front.
+3. Press ⌃⇧⌘4 and drag over part of the screen.
+4. Control-click Colorbee's icon in the Dock.
+   Expected: New Image and Paste into New Image, both available.
+5. Choose Paste into New Image.
+   Expected: Colorbee comes to the front with a new window holding the screenshot, at its own size.
+6. Click on a Finder window again, then Control-click Colorbee's Dock icon and choose New Image.
+   Expected: Colorbee comes to the front with a new blank 1920 × 1080 image.
+7. In Finder, click a file's name once more to rename it, select the name and press ⌘C, then press Esc.
+8. Control-click Colorbee's Dock icon.
+   Expected: Paste into New Image is greyed out; New Image is still available.
+9. Help > Menus, and scroll to the bottom.
+   Expected: a Dock section lists the two commands.
 
 ### Test: Undo on Active Layer and a deleted mask
 

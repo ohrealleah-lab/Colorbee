@@ -93,9 +93,15 @@ for menu, entries in menus.items():
         body.append(f"        <tr><td>{html.escape(entry['title'])}</td><td>{key(entry)}</td>"
                     f"<td>{html.escape(summary)}</td></tr>\n")
     body.append("    </table>\n")
+body.append('\n    <a name="dock"></a>\n    <h2>Dock</h2>\n'
+            "    <p>Control-click Colorbee's icon in the Dock for a quick start, even when Colorbee isn't in front.</p>\n"
+            "    <table>\n        <tr><th>Command</th><th>Shortcut</th><th>What it does</th></tr>\n"
+            "        <tr><td>New Image</td><td></td><td>Start a new blank 1920 × 1080 image.</td></tr>\n"
+            "        <tr><td>Paste into New Image</td><td></td><td>Open the clipboard image as a new document at its own size.</td></tr>\n"
+            "    </table>\n")
 page("menus.html", "Menus",
      "Every command in Colorbee's menus, with its default keyboard shortcut and a line on what it does.",
-     "menu, menus, command, commands, File, Edit, View, Image, Layer, Page, Adjustments, Effects, Redact, Window",
+     "menu, menus, command, commands, File, Edit, View, Image, Layer, Page, Adjustments, Effects, Redact, Window, Dock",
      "".join(body))
 
 body = ['    <a name="shortcuts"></a>\n    <h1>Keyboard shortcuts</h1>\n',

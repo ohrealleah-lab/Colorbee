@@ -39,6 +39,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         do { try DocumentWindow.openClipboardImage() } catch { NSApp.presentError(error) }
     }
 
+    /// The Dock icon's menu: New Image and Paste into New Image (Leah, 2026-12-10).
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        let newImage = NSMenuItem(title: "New Image", action: #selector(dockNewImage(_:)), keyEquivalent: "")
+        let paste = NSMenuItem(title: "Paste into New Image", action: #selector(dockPasteIntoNewImage(_:)), keyEquivalent: "")
+        for item in [newImage, paste] {
+            item.target = self
+            menu.addItem(item)
+        }
+        return menu
+    }
+
+    // The Dock menu leaves another app in front, so the new window would open behind it.
+    @objc private func dockNewImage(_ sender: Any?) {
+        NSApp.activate()
+        NSDocumentController.shared.newDocument(sender)
+    }
+
+    @objc private func dockPasteIntoNewImage(_ sender: Any?) {
+        NSApp.activate()
+        pasteIntoNewImage(sender)
+    }
+
     /// A page from the Help menu's quick links.
     @objc func openHelpPage(_ sender: NSMenuItem) {
         guard HelpPage.allCases.indices.contains(sender.tag) else { return }
@@ -73,6 +96,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 extension AppDelegate: NSMenuItemValidation {
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        menuItem.action == #selector(pasteIntoNewImage(_:)) ? PasteboardImages.hasImage() : true
+        switch menuItem.action {
+        case #selector(pasteIntoNewImage(_:)), #selector(dockPasteIntoNewImage(_:)): PasteboardImages.hasImage()
+        default: true
+        }
     }
 }

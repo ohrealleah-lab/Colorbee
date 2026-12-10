@@ -159,7 +159,8 @@ struct ReviewRound10Tests {
             redactEverything(canvas, history)
             let names = canvas.layers.flatMap { [$0.name] + ($0.mask.map { [$0.name] } ?? []) }
             #expect(!names.contains { $0.contains("4111") }, "way \(way): \(names)")
-            #expect(try ProjectFile.encode(canvas).range(of: Data("4111".utf8)) == nil, "way \(way)")
+            // The whole words: "4111" alone turns up now and then in a random layer ID (about 1 run in 175).
+            #expect(try ProjectFile.encode(canvas).range(of: Data("Card 4111".utf8)) == nil, "way \(way)")
             history.undo(on: canvas)
             #expect(canvas.layers.last?.name.contains("4111") == true, "way \(way)")
         }
@@ -185,7 +186,7 @@ struct ReviewRound10Tests {
         #expect(canvas.layers[1].mask?.name == "Card 4111 Mask")
         redactEverything(canvas, history)
         #expect(canvas.layers[1].name == "Layer 6" && canvas.layers[1].mask?.name == "Layer 6 Mask")
-        #expect(try ProjectFile.encode(canvas).range(of: Data("4111".utf8)) == nil)
+        #expect(try ProjectFile.encode(canvas).range(of: Data("Card 4111".utf8)) == nil)
         history.undo(on: canvas)
         #expect(canvas.layers[1].mask?.name == "Card 4111 Mask")
     }

@@ -13,7 +13,6 @@ _Last updated: 2026-12-09 · 897 core tests and 427 app tests passing (the overn
 
 Each link jumps to that test's numbered steps. When a test passes, its line comes off this list.
 
-- [The Dock menu](#test-the-dock-menu): New Image and Paste into New Image, in a `make run` build
 - [Undo on Active Layer and a deleted mask](#test-undo-on-active-layer-and-a-deleted-mask) (the 2026-12-07 monkey crash), in a `make run` build
 - [Stage 37a: the sandboxed beta 9](#test-stage-37a-the-sandboxed-beta-9), once beta 9 is installed, plus a week of everyday use on it (Q37.3)
 

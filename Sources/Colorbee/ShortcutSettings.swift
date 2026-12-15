@@ -217,7 +217,7 @@ struct ShortcutSettings: View {
     private func exportShortcuts() {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [UTType(exportedAs: "com.leah.colorbee.colorbeekeys")]
-        panel.nameFieldStringValue = "Colorbee Shortcuts"
+        panel.nameFieldStringValue = "Colorbee Paint Shortcuts"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do { try store.export(to: url) } catch { NSAlert(error: error).runModal() }
     }

@@ -36,7 +36,7 @@ enum RawDevelopError: LocalizedError {
         case .unreadable:
             "This RAW file can't be read. The camera may be newer than this version of macOS knows; a macOS update usually adds it."
         case .tooLarge:
-            "This photo is too large to open. Colorbee edits images up to \(ResizeSkew.maxSide.formatted()) pixels on a side and \(ResizeSkew.maxArea / 1_000_000) megapixels, and the photo must fit in memory."
+            "This photo is too large to open. Colorbee Paint edits images up to \(ResizeSkew.maxSide.formatted()) pixels on a side and \(ResizeSkew.maxArea / 1_000_000) megapixels, and the photo must fit in memory."
         }
     }
 }

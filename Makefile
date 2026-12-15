@@ -1,8 +1,8 @@
 PROJECT := Colorbee.xcodeproj
 SCHEME  := Colorbee
 DERIVED := build
-APP     := $(DERIVED)/Build/Products/Debug/Colorbee.app
-BENCH   := $(DERIVED)/Build/Products/Release/Colorbee.app/Contents/MacOS/Colorbee -ColorbeeBenchmark YES -ApplePersistenceIgnoreState YES
+APP     := $(DERIVED)/Build/Products/Debug/Colorbee Paint.app
+BENCH   := "$(DERIVED)/Build/Products/Release/Colorbee Paint.app/Contents/MacOS/Colorbee" -ColorbeeBenchmark YES -ApplePersistenceIgnoreState YES
 # The Debug build has the same name and version as Leah's everyday Release build, so macOS may open images in it (Open
 # With lists only one "Colorbee (0.9.0)"). Forget it after each Debug build, keeping the exit status (Leah, 2026-10-23).
 LSREGISTER := /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
@@ -56,7 +56,7 @@ monkey-release: gen
 	caffeinate -i xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release ENABLE_TESTABILITY=YES \
 		-destination 'platform=macOS,arch=arm64' -derivedDataPath $(DERIVED)/MonkeyRelease -parallel-testing-enabled NO -quiet test \
 		'-only-testing:ColorbeeTests/MonkeyTests/overnight()'; \
-	status=$$?; $(LSREGISTER) -u "$(CURDIR)/$(DERIVED)/MonkeyRelease/Build/Products/Release/Colorbee.app" 2>/dev/null; \
+	status=$$?; $(LSREGISTER) -u "$(CURDIR)/$(DERIVED)/MonkeyRelease/Build/Products/Release/Colorbee Paint.app" 2>/dev/null; \
 	echo "Report: $$(ls -t $(DERIVED)/Monkey/Monkey\ Report*.md 2>/dev/null | head -1)"; \
 	if [ -f "$(DERIVED)/Monkey/Monkey In Progress.txt" ]; then echo "It stopped early:"; cat "$(DERIVED)/Monkey/Monkey In Progress.txt"; fi; \
 	exit $$status
@@ -74,8 +74,8 @@ coverage: gen
 		-enableCodeCoverage YES -resultBundlePath $(COVERAGE) test; \
 	$(FORGET_DEBUG)
 	@echo "== App =="
-	@xcrun xccov view --report --only-targets $(COVERAGE) | grep -E 'Colorbee.app'
-	@xcrun xccov view --report --files-for-target Colorbee.app $(COVERAGE) | grep -E 'Editor(\+[A-Za-z]+)?\.swift'
+	@xcrun xccov view --report --only-targets $(COVERAGE) | grep -E 'Colorbee Paint.app'
+	@xcrun xccov view --report --files-for-target 'Colorbee Paint.app' $(COVERAGE) | grep -E 'Editor(\+[A-Za-z]+)?\.swift'
 
 # Release-only time limits and the 8000x8000 soak test (AC-27, NFR-7). Takes a few minutes.
 # Adjust Photo's known-good pictures (TestImages/Known Good), made again after changing what a control does on purpose,
@@ -90,7 +90,7 @@ perf:
 # The help book's Menus and Keyboard Shortcuts pages, generated from Colorbee's own menus (no window opens), then the
 # search index. Run after adding, renaming or re-keying a menu command.
 help: build
-	build/Build/Products/Debug/Colorbee.app/Contents/MacOS/Colorbee -ApplePersistenceIgnoreState YES -ColorbeeDumpMenus build/menus.json
+	"build/Build/Products/Debug/Colorbee Paint.app/Contents/MacOS/Colorbee" -ApplePersistenceIgnoreState YES -ColorbeeDumpMenus build/menus.json
 	python3 -I Scripts/help-pages.py build/menus.json $(HELP)
 	$(MAKE) help-index
 
@@ -118,7 +118,7 @@ beta:
 run: gen
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release \
 		-destination 'platform=macOS,arch=arm64' -derivedDataPath $(DERIVED) -quiet build
-	open $(DERIVED)/Build/Products/Release/Colorbee.app
+	open "$(DERIVED)/Build/Products/Release/Colorbee Paint.app"
 
 # Colorbee built sandboxed, as Leah's copies are, checks itself inside the sandbox (stage 37a): settings, scratch files,
 # history on disk, help, text recognition, and a picture going back to its file. A window opens in the background.

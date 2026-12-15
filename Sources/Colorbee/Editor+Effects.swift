@@ -389,7 +389,7 @@ extension Editor {
             // masks may no longer fit it (review B, finding 2).
             guard self.history.revision == revision, self.activeStroke == nil, self.gradientDrag == nil,
                   self.canvas.paintLayer.id == layer.id, self.activeEffect == nil else {
-                self.subjectMessage = "The image changed while Colorbee was looking for the subject. Try again."
+                self.subjectMessage = "The image changed while Colorbee Paint was looking for the subject. Try again."
                 return
             }
             let found = scan ?? SubjectScan(size: layer.buffer.size, masks: [])

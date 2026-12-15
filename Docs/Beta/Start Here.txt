@@ -1,7 +1,8 @@
-COLORBEE BETA — START HERE
+COLORBEE PAINT BETA — START HERE
 
-Thanks for trying Colorbee. It's a Mac paint and editing app: the quickness of
-classic MS Paint, plus layers, effects, annotation and redaction for screenshots.
+Thanks for trying Colorbee Paint. It's a Mac paint and editing app: the
+quickness of classic MS Paint, plus layers, effects, annotation and redaction
+for screenshots.
 This is a beta, so expect a few rough edges. Telling Leah about them is the
 whole point.
 
@@ -14,26 +15,26 @@ WHAT YOU NEED
 
 INSTALLING
 
-1. Drag Colorbee.app into your Applications folder.
+1. Drag Colorbee Paint.app into your Applications folder.
 2. Open it. macOS may say it was downloaded from the internet; click Open.
-   Colorbee is signed and checked by Apple, so you won't need to change any
-   security settings.
-3. Colorbee runs in Apple's App Sandbox, as Mac App Store apps do: it can
+   Colorbee Paint is signed and checked by Apple, so you won't need to change
+   any security settings.
+3. Colorbee Paint runs in Apple's App Sandbox, as Mac App Store apps do: it can
    only open and save the pictures you choose. The first time this version
    opens, macOS copies the settings from an earlier beta (custom colors,
-   Clipboard History, filters, shortcuts) into Colorbee's own folder.
+   Clipboard History, filters, shortcuts) into Colorbee Paint's own folder.
 
 
 HOW TO USE IT
 
-Choose Help ▸ Colorbee Help (⌘?) for guides, starting with "Getting started"
-and "Redact a screenshot". Hover over almost anything in Colorbee to see what
-it does.
+Choose Help ▸ Colorbee Paint Help (⌘?) for guides, starting with "Getting
+started" and "Redact a screenshot". Hover over almost anything in Colorbee Paint
+to see what it does.
 
 
 PRIVACY
 
-Colorbee has no internet access at all. Nothing you open, draw or redact
+Colorbee Paint has no internet access at all. Nothing you open, draw or redact
 leaves your Mac. Auto-Redact reads text on your Mac using Apple's built-in
 text recognition.
 
@@ -42,6 +43,6 @@ IF SOMETHING GOES WRONG
 
 - Tell Leah what you were doing, what you expected and what happened.
   A screenshot or screen recording helps a lot.
-- If Colorbee quits unexpectedly, macOS shows a report. Click "Report...",
+- If Colorbee Paint quits unexpectedly, macOS shows a report. Click "Report...",
   then copy the text in the details and send it to Leah. It holds technical
   details about where the app stopped, not your pictures or files.

@@ -472,7 +472,7 @@ private struct FilterMenu: View {
     private func importFilter() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.colorbeeFilter, .cubeLook]
-        panel.message = "Choose a Colorbee filter, or a .cube color look."
+        panel.message = "Choose a Colorbee Paint filter, or a .cube color look."
         guard panel.runModal() == .OK, let url = panel.url else { return }
         // The imported filter is chosen, so you see it straight away.
         Task {

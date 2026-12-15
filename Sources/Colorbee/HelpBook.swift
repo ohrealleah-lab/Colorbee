@@ -98,6 +98,6 @@ struct HelpButton: View {
 
     var body: some View {
         HelpLink { anchor.open() }
-            .help("Open Colorbee Help for this")
+            .help("Open Colorbee Paint Help for this")
     }
 }

@@ -52,7 +52,7 @@ struct CanvasPropertiesSheet: View {
             if !valid {
                 // Says which limit was hit (review J, finding 26).
                 Label(width >= 1 && height >= 1 && width <= ResizeSkew.maxSide && height <= ResizeSkew.maxSide
-                      ? "That's over \(ResizeSkew.maxArea / 1_000_000) megapixels, the most Colorbee edits."
+                      ? "That's over \(ResizeSkew.maxArea / 1_000_000) megapixels, the most Colorbee Paint edits."
                       : "Sizes run from 1 to \(ResizeSkew.maxSide.formatted()) px.", systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.orange)
             }

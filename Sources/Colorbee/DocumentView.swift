@@ -481,7 +481,7 @@ private struct EffectBar: View {
             if kind == .pickSubject {
                 Text(editor.pickSubjectCount > 1 ? "Click the subject you want, even a small one. Shift-click to pick several, then press Return. Return alone takes all of them."
                      : editor.pickSubjectCount == 1 ? "Click the subject you want, even a small one. Shift-click to pick several, then press Return. Return alone takes the one outlined."
-                     : "Colorbee didn't find a subject by itself. Click the one you want, and it looks closer. Shift-click to pick several.")
+                     : "Colorbee Paint didn't find a subject by itself. Click the one you want, and it looks closer. Shift-click to pick several.")
                     .foregroundStyle(.secondary)
             }
             if kind == .perspective {

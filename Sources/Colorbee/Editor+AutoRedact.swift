@@ -68,7 +68,7 @@ extension Editor {
                     guard let self else { return }
                     guard self.history.revision == revision, self.page.id == pageID else {
                         self.onRefused()
-                        self.redactionMessage = "The picture changed while Colorbee was asking, so nothing was redacted. Try again."
+                        self.redactionMessage = "The picture changed while Colorbee Paint was asking, so nothing was redacted. Try again."
                         return
                     }
                     self.redact(with: effect, in: area, named: name)

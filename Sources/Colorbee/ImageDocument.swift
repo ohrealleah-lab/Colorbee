@@ -726,7 +726,7 @@ private struct ExportAccessory: View {
                 }
             }
             .disabled(!options.format.isLossy)
-            .help(options.format.isLossy ? "Colorbee finds the best quality that fits" : "Only JPEG and HEIC can be fitted to a size")
+            .help(options.format.isLossy ? "Colorbee Paint finds the best quality that fits" : "Only JPEG and HEIC can be fitted to a size")
             if options.hasCameraDetails && options.format.holdsCameraDetails {
                 Toggle("Include camera details", isOn: $options.includeCameraDetails)
                     .help("Camera, lens, ISO, shutter speed, aperture, focal length and date taken. Never location, serial numbers or the owner's name.")

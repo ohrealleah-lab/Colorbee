@@ -121,7 +121,7 @@ enum SnapshotPrompt {
             tellFull()
         } catch {
             let alert = NSAlert()
-            alert.messageText = "Colorbee couldn't keep this snapshot."
+            alert.messageText = "Colorbee Paint couldn't keep this snapshot."
             alert.informativeText = "There may not be enough disk space. Your picture hasn't changed."
             alert.runModal()
         }

@@ -31,7 +31,7 @@ fi
 
 derived=build/BetaBuild
 out=build/Beta
-app=$derived/Build/Products/Release/Colorbee.app
+app="$derived/Build/Products/Release/Colorbee Paint.app"
 # COLORBEE_BETA marks the everyday copy: only it keeps saved filters in Application Support/Colorbee; every other
 # build keeps them in "Colorbee Test Builds" (SettingsFolder.swift). Every copy Leah uses is sandboxed, as the App
 # Store copy is; test builds aren't, so a rebuild never stops to ask about the sandbox's data (Leah, 2026-12-03).
@@ -58,9 +58,9 @@ fi
 version=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$app/Contents/Info.plist")
 build=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$app/Contents/Info.plist")
 rm -rf "$out"
-mkdir -p "$out/Colorbee $version"
+mkdir -p "$out/Colorbee Paint $version"
 
-echo "Sending Colorbee $version ($build) to Apple for notarization. This usually takes a few minutes."
+echo "Sending Colorbee Paint $version ($build) to Apple for notarization. This usually takes a few minutes."
 ditto -c -k --keepParent "$app" "$out/notarize.zip"
 result=$(xcrun notarytool submit "$out/notarize.zip" "${notary[@]}" --wait)
 print -r -- "$result"
@@ -72,14 +72,14 @@ fi
 xcrun stapler staple "$app"
 spctl --assess --type execute "$app"
 
-cp -R "$app" "$out/Colorbee $version/"
-cp "Docs/Beta/Start Here.txt" "$out/Colorbee $version/"
-ditto -c -k --keepParent "$out/Colorbee $version" "$out/Colorbee-$version-$build.zip"
+cp -R "$app" "$out/Colorbee Paint $version/"
+cp "Docs/Beta/Start Here.txt" "$out/Colorbee Paint $version/"
+ditto -c -k --keepParent "$out/Colorbee Paint $version" "$out/Colorbee-Paint-$version-$build.zip"
 rm "$out/notarize.zip"
 # Only the zip is for testers. Keep these copies from becoming the Colorbee that opens images on this
 # Mac when Leah double-clicks one; the everyday build should.
-rm -rf "$out/Colorbee $version"
+rm -rf "$out/Colorbee Paint $version"
 lsregister=/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister
 "$lsregister" -u "$PWD/$app" 2>/dev/null || true
-[[ -d build/Build/Products/Release/Colorbee.app ]] && "$lsregister" -f "$PWD/build/Build/Products/Release/Colorbee.app"
-echo "Ready: $out/Colorbee-$version-$build.zip"
+[[ -d "build/Build/Products/Release/Colorbee Paint.app" ]] && "$lsregister" -f "$PWD/build/Build/Products/Release/Colorbee Paint.app"
+echo "Ready: $out/Colorbee-Paint-$version-$build.zip"

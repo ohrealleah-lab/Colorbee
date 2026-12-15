@@ -1801,4 +1801,4 @@ Answered (Leah, 2026-10-29): all as recommended. Recorded in FRD §23.
 - **Q37.7** Countries and languages: English only, sold in every country? *Recommend yes; other languages can come
   later.* **Answer:** English, sold in the United States only (Leah, 2026-12-15).
 - **Q37.8** TestFlight before review? *Recommend yes: it's the exact build Apple reviews, installed the way buyers
-  get it.*
+  get it.* **Answer:** No, straight to review (Leah, 2026-12-15).

@@ -644,7 +644,7 @@ extension Editor {
             // Something changed the image meanwhile, so what was found may no longer fit it.
             guard self.history.revision == key.revision, self.page.id == key.page, self.canvas.paintLayer.id == layer.id,
                   self.activeStroke == nil, self.activeEffect == nil else {
-                return self.showNotice("The image changed while Colorbee was looking. Try again.")
+                return self.showNotice("The image changed while Colorbee Paint was looking. Try again.")
             }
             self.wandSubjects = (key, scan, image)
             guard let mask else { return self.onRefused() }

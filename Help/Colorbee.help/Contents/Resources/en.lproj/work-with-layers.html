@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="../shared/help.css">
 </head>
 <body>
-    <nav class="back"><a href="index.html">Colorbee Help</a></nav>
+    <nav class="back"><a href="index.html">Colorbee Paint Help</a></nav>
     <a name="page-work-with-layers"></a>
     <a name="layers"></a>
     <h1>Work with layers</h1>
@@ -39,7 +39,7 @@
         <li><strong>Shift-click</strong> chooses every layer between the active one and the one you click; <strong>⌘-click</strong> adds a layer or takes it away. Chosen layers are tinted; the one you clicked last is the active layer, where painting goes. See <a href="#several">Several layers at once</a>.</li>
         <li><strong>Right-click</strong> a layer for New Layer and New Adjustment Layer (added just above it), Lift Subject to New Layer, Remove Background, Merge, Duplicate, Delete, Hide, Lock, Rename and Layer Properties. The layer you right-click is chosen first, so the menu is always for the highlighted layers.</li>
         <li>The <strong>eye</strong> hides or shows a layer. <strong>Option-click</strong> an eye to show only that layer; Option-click it again to bring back what was showing. The <strong>padlock</strong> locks it, so it can't be painted on, moved, merged into or deleted. Commands that change the whole image, such as Crop, Rotate and Resize, still change it. A locked layer can still be hidden and reordered.</li>
-        <li>A <strong>hidden</strong> layer can't be painted on or changed either, since you couldn't see what you did. The pointer shows "not allowed", and Colorbee says "This layer is hidden. Show it to change it." The same goes for a layer inside a hidden group, and for Editable text, which would land in that group and vanish. Crop, Rotate, Resize and redaction still work.</li>
+        <li>A <strong>hidden</strong> layer can't be painted on or changed either, since you couldn't see what you did. The pointer shows "not allowed", and Colorbee Paint says "This layer is hidden. Show it to change it." The same goes for a layer inside a hidden group, and for Editable text, which would land in that group and vanish. Crop, Rotate, Resize and redaction still work.</li>
         <li>Click the padlock for its menu: <strong>Lock All</strong>, or <strong>Lock Transparent Pixels</strong>. With transparent pixels locked, you can paint, fill or adjust the layer's pixels, but its see-through area stays see-through, so a cutout or shape keeps its outline: paint over the edge and only the shape takes the color. The Eraser and Delete paint Color 2 inside the shape instead of making holes. Flip, Rotate, Crop, Resize, Align and Distribute move the whole layer, outline and all. A paste or a moved piece shows only inside the shape while it floats, just as it will be once placed, and a soft edge moved and put back comes back exactly. Redaction ignores this lock, so nothing it covers keeps its outline. The padlock shows a lock in a square while it's on.</li>
         <li><strong>Blend mode</strong> and <strong>Opacity</strong>, at the top of the panel, set how the active layer mixes with the ones below.</li>
         <li>The buttons along the bottom add, duplicate, delete and merge down.</li>
@@ -80,7 +80,7 @@
         <li><strong>On an adjustment layer</strong> a mask makes the adjustment local: Adjust Photo only where you painted white. Select an area first (Color Range or Luminance Range work well), then add the adjustment layer and Add Mask.</li>
         <li><strong>Shift-click</strong> the mask's picture to turn it off (a red ✕) and on again. <strong>Option-click</strong> it to see the mask alone in grays.</li>
         <li><strong>Invert Mask</strong> swaps what shows and what's hidden. <strong>Apply Mask</strong> erases what it hides for good and removes the mask. <strong>Delete Mask</strong> shows the whole layer again.</li>
-        <li>Masks are saved in Colorbee projects, so a picture with a mask saves as a project. Undo on Active Layer and Revert Layer include the layer's mask. An older Colorbee shows the layer without its mask.</li>
+        <li>Masks are saved in Colorbee Paint projects, so a picture with a mask saves as a project. Undo on Active Layer and Revert Layer include the layer's mask. An older Colorbee Paint shows the layer without its mask.</li>
         <li>A mask only hides: what it hides is still in the project. Don't use one to hide a secret; redact it instead.</li>
     </ul>
 
@@ -97,7 +97,7 @@
         <li>A layer set to <strong>Only the layer below</strong> always stays right above its layer: it goes into a group, or moves, only along with that layer.</li>
         <li><strong>New layers</strong> join the active layer's group. Duplicate and Delete take a group with everything in it, and Layer ▸ Align moves a chosen group's layers together.</li>
     </ul>
-    <p>Groups are saved in Colorbee projects. An older Colorbee opens such a project with every layer, just not grouped.</p>
+    <p>Groups are saved in Colorbee Paint projects. An older Colorbee Paint opens such a project with every layer, just not grouped.</p>
 
     <a name="adjustment-layers"></a>
     <h2>Adjustment layers</h2>
@@ -132,7 +132,7 @@
 
     <a name="saving"></a>
     <h2>Saving a layered image</h2>
-    <p>Once an image has more than one layer, or an adjustment layer, it saves as a Colorbee project (.colorproj). A project keeps every layer, its name, blend mode, opacity and visibility, and the adjustment layers.</p>
+    <p>Once an image has more than one layer, or an adjustment layer, it saves as a Colorbee Paint project (.colorproj). A project keeps every layer, its name, blend mode, opacity and visibility, and the adjustment layers.</p>
     <p>If you opened a PNG or JPEG and added layers, the original file is left as it was, and the next save asks where to put the project. For a flat copy to share, use File ▸ Export…: it combines the visible layers and leaves your document as it is.</p>
 
     <p><a href="index.html">More guides</a></p>

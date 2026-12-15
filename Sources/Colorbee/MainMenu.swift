@@ -21,7 +21,7 @@ enum MainMenu {
         NSApp.windowsMenu = window
 
         let help = NSMenu(title: "Help")
-        help.addItem(item("Colorbee Help", "showHelp:", "?"))
+        help.addItem(item("Colorbee Paint Help", "showHelp:", "?"))
         // Every page as a quick link, in the contents page's order (Leah, 2026-10-22).
         for guides in [true, false] {
             help.addItem(.sectionHeader(title: guides ? "Guides" : "Reference"))
@@ -40,14 +40,14 @@ enum MainMenu {
     /// Hover text for every command, keyed by its action.
     static let tooltips: [String: String] = [
         "orderFrontStandardAboutPanel:": "Version and credits.",
-        "showHelp:": "How to use Colorbee: guides for the main jobs, and every tool, menu and setting.",
+        "showHelp:": "How to use Colorbee Paint: guides for the main jobs, and every tool, menu and setting.",
         "showSettings:": "Appearance, PDF resolution, keyboard shortcuts and export presets.",
-        "hide:": "Hide Colorbee's windows until you switch back.",
+        "hide:": "Hide Colorbee Paint's windows until you switch back.",
         "hideOtherApplications:": "Hide every other app's windows.",
         "unhideAllApplications:": "Show every app's windows again.",
-        "terminate:": "Quit Colorbee. Your work is saved automatically.",
+        "terminate:": "Quit Colorbee Paint. Your work is saved automatically.",
         "newDocument:": "Start a new blank 1920 × 1080 image.",
-        "openDocument:": "Open an image (PNG, JPEG, HEIC, TIFF, GIF, BMP or WebP) or a Colorbee project.",
+        "openDocument:": "Open an image (PNG, JPEG, HEIC, TIFF, GIF, BMP or WebP) or a Colorbee Paint project.",
         "clearRecentDocuments:": "Forget the list of recently opened images.",
         "performClose:": "Close this window.",
         "saveDocument:": "Save the image. Untitled images ask for a name and format.",
@@ -181,7 +181,7 @@ enum MainMenu {
         "showAutoRedact:": "Find emails, phone numbers, keys and more on this Mac, then hide the ones you choose.",
         "performMiniaturize:": "Minimize this window to the Dock.",
         "performZoom:": "Make this window as large as it needs to be.",
-        "arrangeInFront:": "Bring all Colorbee windows to the front.",
+        "arrangeInFront:": "Bring all Colorbee Paint windows to the front.",
     ]
 
     private static func submenu(_ menu: NSMenu) -> NSMenuItem {
@@ -203,8 +203,8 @@ enum MainMenu {
     }
 
     private static func appMenu() -> NSMenu {
-        let menu = NSMenu(title: "Colorbee")
-        menu.addItem(item("About Colorbee", "orderFrontStandardAboutPanel:"))
+        let menu = NSMenu(title: "Colorbee Paint")
+        menu.addItem(item("About Colorbee Paint", "orderFrontStandardAboutPanel:"))
         menu.addItem(.separator())
         menu.addItem(item("Settings…", "showSettings:", ","))
         menu.addItem(.separator())
@@ -212,11 +212,11 @@ enum MainMenu {
         menu.addItem(submenu(services))
         NSApp.servicesMenu = services
         menu.addItem(.separator())
-        menu.addItem(item("Hide Colorbee", "hide:", "h"))
+        menu.addItem(item("Hide Colorbee Paint", "hide:", "h"))
         menu.addItem(item("Hide Others", "hideOtherApplications:", "h", [.command, .option]))
         menu.addItem(item("Show All", "unhideAllApplications:"))
         menu.addItem(.separator())
-        menu.addItem(item("Quit Colorbee", "terminate:", "q"))
+        menu.addItem(item("Quit Colorbee Paint", "terminate:", "q"))
         return menu
     }
 

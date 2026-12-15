@@ -86,7 +86,7 @@ final class SettingsWindowController: NSWindowController {
 
     private init() {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 560), styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        window.title = "Colorbee Settings"
+        window.title = "Colorbee Paint Settings"
         window.contentView = NSHostingView(rootView: SettingsView())
         window.center()
         super.init(window: window)
@@ -156,7 +156,7 @@ private struct GeneralSettings: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Section("Make Colorbee the default for") {
+            Section("Make Colorbee Paint the default for") {
                 LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading) {
                     ForEach(DefaultAppKind.allCases) { kind in
                         Toggle(kind.title, isOn: Binding(
@@ -168,7 +168,7 @@ private struct GeneralSettings: View {
                 }
                 .disabled(defaultApps.isChanging)
                 HStack {
-                    Text("Double-clicking these in Finder opens them in Colorbee. Unchecking one gives it back to the app "
+                    Text("Double-clicking these in Finder opens them in Colorbee Paint. Unchecking one gives it back to the app "
                          + "it used before, or to Preview.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
@@ -250,7 +250,7 @@ private struct ExportPresetSettings: View {
     }
 }
 
-/// The Services / Quick Actions item "Open in Colorbee" in Finder's right-click menu (FR-14.3).
+/// The Services / Quick Actions item "Open in Colorbee Paint" in Finder's right-click menu (FR-14.3).
 @MainActor
 final class ServicesProvider: NSObject {
     @objc func openInColorbee(_ pasteboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString>) {

@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "${0:A:h}/.."
 
-app=build/Build/Products/Release/Colorbee.app/Contents/MacOS/Colorbee
+app="build/Build/Products/Release/Colorbee Paint.app/Contents/MacOS/Colorbee"
 images=Help/Colorbee.help/Contents/Resources/en.lproj/images
 sample="TestImages/Help/Sample Screenshot.png"
 raw="TestImages/Stage 12/Test Camera.dng"
@@ -19,7 +19,7 @@ shots=${shots/#\~/$HOME}
 
 # Leah's Mac copies a selected area to the clipboard with ⌃⇧4 (saving to a file, ⇧⌘4, is turned off there).
 key="${HELP_SHOT_KEY:-⌃⇧4}"
-window="press $key, then Space, then Option-click the Colorbee window"
+window="press $key, then Space, then Option-click the Colorbee Paint window"
 region="press $key, then drag a box around"
 # Number | file name | file to open | what to do
 scenes=(
@@ -41,8 +41,8 @@ only=(${=SCENES:-})
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 
-echo "Colorbee help screenshots: ${#scenes} pictures, about five minutes."
-echo "For each one, Colorbee opens set up for the picture. Take it as described, then come back here and press Return."
+echo "Colorbee Paint help screenshots: ${#scenes} pictures, about five minutes."
+echo "For each one, Colorbee Paint opens set up for the picture. Take it as described, then come back here and press Return."
 echo
 
 for entry in "${scenes[@]}"; do

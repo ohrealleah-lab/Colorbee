@@ -9,7 +9,7 @@ cd "${0:A:h}/.."
 
 id="com.leah.Colorbee.SandboxCheck$(date +%s)"
 derived=build/SandboxCheck
-app=$derived/Build/Products/Release/Colorbee.app
+app="$derived/Build/Products/Release/Colorbee Paint.app"
 picture="$PWD/$derived/Sandbox Check Picture.png"
 log="$PWD/$derived/Sandbox Check.log"
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister

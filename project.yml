@@ -36,41 +36,41 @@ targets:
     info:
       path: Sources/Colorbee/Info.plist
       properties:
-        CFBundleDisplayName: Colorbee
+        CFBundleDisplayName: Colorbee Paint
         CFBundleHelpBookFolder: Colorbee.help
         CFBundleHelpBookName: com.leah.Colorbee.help
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.graphics-design
-        NSHumanReadableCopyright: Colorbee beta, for testing only.
+        NSHumanReadableCopyright: Colorbee Paint beta, for testing only.
         NSPrincipalClass: NSApplication
         # Colorbee uses no encryption at all, so App Store Connect needn't ask (stage 37).
         ITSAppUsesNonExemptEncryption: false
         NSServices:
           - NSMenuItem:
-              default: Open in Colorbee
+              default: Open in Colorbee Paint
             NSMessage: openInColorbee
             NSPortName: Colorbee
             NSRequiredContext: {}
             NSSendFileTypes: [public.image, com.adobe.pdf, com.leah.colorbee.colorproj]
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: com.leah.colorbee.colorpalette
-            UTTypeDescription: Colorbee Palette
+            UTTypeDescription: Colorbee Paint Palette
             UTTypeConformsTo: [public.json]
             UTTypeTagSpecification:
               public.filename-extension: [colorpalette]
           - UTTypeIdentifier: com.leah.colorbee.colorbeefilter
-            UTTypeDescription: Colorbee Photo Filter
+            UTTypeDescription: Colorbee Paint Photo Filter
             UTTypeConformsTo: [public.json]
             UTTypeTagSpecification:
               public.filename-extension: [colorbeefilter]
           - UTTypeIdentifier: com.leah.colorbee.colorbeekeys
-            UTTypeDescription: Colorbee Keyboard Shortcuts
+            UTTypeDescription: Colorbee Paint Keyboard Shortcuts
             UTTypeConformsTo: [public.json]
             UTTypeTagSpecification:
               public.filename-extension: [colorbeekeys]
           - UTTypeIdentifier: com.leah.colorbee.colorproj
-            UTTypeDescription: Colorbee Project
+            UTTypeDescription: Colorbee Paint Project
             UTTypeConformsTo: [public.data, public.content]
             UTTypeTagSpecification:
               public.filename-extension: [colorproj]
@@ -80,7 +80,7 @@ targets:
             LSHandlerRank: Alternate
             LSItemContentTypes: [public.png]
             NSDocumentClass: $(PRODUCT_MODULE_NAME).ImageDocument
-          - CFBundleTypeName: Colorbee Project
+          - CFBundleTypeName: Colorbee Paint Project
             CFBundleTypeRole: Editor
             LSHandlerRank: Owner
             LSItemContentTypes: [com.leah.colorbee.colorproj]
@@ -128,6 +128,11 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.leah.Colorbee
+        # Renamed Colorbee Paint for the App Store (Leah, 2026-12-15). Only the app's name changes: the bundle ID keeps
+        # the sandbox container and settings, and the executable and module keep their old names.
+        PRODUCT_NAME: Colorbee Paint
+        PRODUCT_MODULE_NAME: Colorbee
+        EXECUTABLE_NAME: Colorbee
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         MARKETING_VERSION: 0.9.0
         CURRENT_PROJECT_VERSION: 9
@@ -144,7 +149,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.leah.ColorbeeTests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Colorbee.app/Contents/MacOS/Colorbee
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Colorbee Paint.app/Contents/MacOS/Colorbee
         BUNDLE_LOADER: $(TEST_HOST)
 
 schemes:

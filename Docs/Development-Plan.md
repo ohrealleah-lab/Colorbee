@@ -1793,12 +1793,12 @@ Answered (Leah, 2026-10-29): all as recommended. Recorded in FRD §23.
   full hand-test checklist.* **Answer:** Yes, a week plus the checklist (Leah, 2026-12-03).
 - **Q37.4** Price: free, a one-time price, or a subscription? *Recommend a one-time price with no in-app purchases or
   subscription: Colorbee has no servers to pay for, and it keeps review and support simple. The amount is yours to
-  pick.*
+  pick.* **Answer:** Free (Leah, 2026-12-15).
 - **Q37.5** A second-choice name in case "Colorbee" is taken on the store? *Recommend picking one now, so a taken
-  name doesn't stall the record. The app can still say Colorbee under its icon either way.*
+  name doesn't stall the record. The app can still say Colorbee under its icon either way.* **Answer:** Not a fallback: Colorbee is renamed **Colorbee Paint** for the store, and the app itself too: the name under the icon, the menu bar, About, Help and window titles (Leah, 2026-12-15).
 - **Q37.6** Where should the support page and privacy policy live? *Recommend one simple free web page (for example
-  GitHub Pages) saying Colorbee collects nothing, plus a support email address.*
+  GitHub Pages) saying Colorbee collects nothing, plus a support email address.* **Answer:** GitHub Pages from the public repo, with a new email address just for Colorbee (Leah, 2026-12-15).
 - **Q37.7** Countries and languages: English only, sold in every country? *Recommend yes; other languages can come
-  later.*
+  later.* **Answer:** English, sold in the United States only (Leah, 2026-12-15).
 - **Q37.8** TestFlight before review? *Recommend yes: it's the exact build Apple reviews, installed the way buyers
   get it.*

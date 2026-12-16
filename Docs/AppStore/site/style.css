@@ -1,0 +1,8 @@
+:root { color-scheme: light dark; --accent: #c98a00; }
+body { font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1.25rem; }
+h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+h2 { font-size: 1.2rem; margin-top: 2rem; }
+.lead { font-size: 1.1rem; opacity: 0.8; margin-top: 0; }
+a { color: var(--accent); }
+nav { margin-bottom: 2rem; font-size: 0.95rem; }
+footer { margin-top: 3rem; font-size: 0.9rem; opacity: 0.7; }

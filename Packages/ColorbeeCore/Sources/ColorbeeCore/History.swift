@@ -524,6 +524,8 @@ public final class History {
             let current = canvas.layerStackState
             canvas.restore(layers)
             entry.layers = current
+            let restored = layers.records.filter { record in !current.records.contains { $0.layer === record.layer && $0.matches(record) } }
+            redrawStaleText(on: canvas, among: restored.map(\.layer))
             return canvas.bounds
         }
         if let transform = entry.transform {
@@ -552,9 +554,11 @@ public final class History {
 
     /// A text layer is always its words drawn. Undo on Active Layer can take an Edit Text step out from under a later
     /// resize or crop, so the buffers that step swaps back may show older words than the layer now has (the overnight
-    /// monkey test, 2026-11-03).
-    private func redrawStaleText(on canvas: Canvas) {
-        for layer in canvas.layers {
+    /// monkey test, 2026-11-03). It can also take out a blur that turned text into pixels in place, and an older layer
+    /// change then brings the words back over the blurred buffer; they're drawn sharp, as they were then (the overnight
+    /// monkey test, 2026-12-15; Leah).
+    private func redrawStaleText(on canvas: Canvas, among layers: [Layer]? = nil) {
+        for layer in layers ?? canvas.layers {
             guard let text = layer.text, text.isUpright, text.hasFont else { continue }
             let drawn = text.drawn(size: canvas.size, colorSpace: canvas.colorSpace)
             if layer.buffer.contentHash() != drawn.contentHash() { layer.buffer = drawn }
@@ -621,6 +625,7 @@ public final class History {
             // Undoing Delete Mask or Apply Mask on one layer brings the mask back (review X, finding 2).
             target.mask = record.mask
             target.buffer = record.buffer
+            redrawStaleText(on: canvas, among: [target])
             reversal.layers = current
         } else {
             // Swapping writes the old pixels back and leaves the newer ones in the entry: the reversal's undo.
